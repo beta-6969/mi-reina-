@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Te Amo</title>
+<style>
+    body {
+        margin: 0;
+        background-color: black;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+    }
+
+    .pantalla-inicio {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: black;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        z-index: 100;
+        text-align: center;
+    }
+
+    .pantalla-inicio h1 {
+        font-size: 40px;
+        margin-bottom: 20px;
+    }
+
+    .boton-inicio {
+        background: #ff69b4;
+        border: none;
+        padding: 15px 30px;
+        font-size: 20px;
+        color: white;
+        border-radius: 10px;
+        cursor: pointer;
+        box-shadow: 0 0 20px #ff69b4;
+        transition: transform 0.2s;
+        margin-top: 10px;
+    }
+
+    .boton-inicio:hover {
+        transform: scale(1.05);
+    }
+
+    canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        opacity: 0;
+        transition: opacity 2s ease-in;
+        display: block;
+    }
+
+    canvas.mostrar {
+        opacity: 1;
+    }
+
+    .mensaje-central {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: #ff4500;
+        font-weight: bold;
+        text-shadow: 0 0 20px #ff4500, 0 0 40px #ff6347, 0 0 60px #ff1493;
+        z-index: 10;
+        text-align: center;
+        font-size: 15vw;
+        opacity: 0;
+        transition: opacity 2s ease-in;
+        animation: brillo 2s infinite alternate;
+    }
+
+    .mensaje-central.mostrar {
+        opacity: 1;
+    }
+
+    @keyframes brillo {
+        0% { text-shadow: 0 0 10px #ff4500, 0 0 20px #ff6347, 0 0 30px #ff1493; }
+        100% { text-shadow: 0 0 30px #ff4500, 0 0 60px #ff6347, 0 0 80px #ff1493; }
+    }
+
+    .corazon {
+        position: fixed;
+        top: -50px;
+        color: red;
+        font-size: 30px;
+        animation: caer 5s linear infinite;
+        z-index: 5;
+        user-select: none;
+    }
+
+    @keyframes caer {
+        0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+
+    @media (max-width: 600px) {
+        .pantalla-inicio h1 {
+            font-size: 28px;
+        }
+        .boton-inicio {
+            padding: 12px 24px;
+            font-size: 18px;
+        }
+        .mensaje-central {
+            font-size: 50px;
+        }
+    }
+</style>
+</head>
+<body>
+<div class="pantalla-inicio" id="inicio">
+    <h1>💌 Tengo algo especial para ti 💌</h1>
+    <button class="boton-inicio" onclick="iniciar()">Haz clic para ver la sorpresa</button>
+    <button class="boton-inicio" onclick="reiniciar()">Reiniciar</button>
+</div>
+
+<audio id="musica" loop preload="auto">
+    <source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<canvas id="canvas"></canvas>
+<div class="mensaje-central" id="mensaje">TE AMO</div>
+
+<script>
+const musica = document.getElementById('musica');
+musica.volume = 0.5;
+let corazonesCreados = 0;
+const maxCorazones = 50;
+const palabras = ["PRECIOSA", "GUAPA", "PERFECTA", "<3", "LINDA", "BONITA", "MI REINA", "HERMOSA"];
+const mensajesRomanticos = ["TE AMO", "ERES TODO PARA MÍ", "MI VIDA ERES TÚ", "SIEMPRE JUNTOS", "MI TESORO", "MI UNIVERSO"];
+let indiceMensaje = 0;
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+function iniciar() {
+    document.getElementById('inicio').style.display = 'none';
+    canvas.classList.add('mostrar');
+    document.getElementById('mensaje').classList.add('mostrar');
+    musica.play().catch(error => {
+        alert("Por favor, haz clic en 'Aceptar' para permitir el audio. ¡Es parte de la sorpresa! ❤️");
+    });
+    crearCorazones();
+    animar();
+    cambiarMensajes();
+}
+
+function reiniciar() {
+    location.reload();
+}
+
+window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+
+class Particula {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.velocidadX = (Math.random() - 0.5) * 1;
+        this.velocidadY = (Math.random() - 0.5) * 1;
+        this.palabra = palabras[Math.floor(Math.random() * palabras.length)];
+        this.tamaño = Math.random() * 20 + 15;
+        this.color = `hsl(${Math.random() * 360}, 80%, 60%)`;
+    }
+
+    dibujar() {
+        ctx.font = `${this.tamaño}px Arial`;
+        ctx.fillStyle = this.color;
+        ctx.fillText(this.palabra, this.x, this.y);
+    }
+
+    actualizar() {
+        this.x += this.velocidadX;
+        this.y += this.velocidadY;
+        if (this.x < 0 || this.x > canvas.width) this.velocidadX *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.velocidadY *= -1;
+        this.dibujar();
+    }
+}
+
+const particulas = [];
+for (let i = 0; i < 80; i++) {
+    particulas.push(new Particula());
+}
+
+function animar() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particulas.forEach(p => p.actualizar());
+    requestAnimationFrame(animar);
+}
+
+function crearCorazones() {
+    const intervalo = setInterval(() => {
+        if (corazonesCreados >= maxCorazones) return;
+        const corazon = document.createElement("div");
+        corazon.classList.add("corazon");
+        corazon.innerHTML = "❤️";
+        corazon.style.left = Math.random() * window.innerWidth + "px";
+        corazon.style.animationDuration = (3 + Math.random() * 2) + "s";
+        document.body.appendChild(corazon);
+        corazonesCreados++;
+        setTimeout(() => {
+            corazon.remove();
+            corazonesCreados--;
+        }, 5000);
+    }, 300);
+}
+
+function cambiarMensajes() {
+    setInterval(() => {
+        document.getElementById("mensaje").textContent = mensajesRomanticos[indiceMensaje];
+        indiceMensaje = (indiceMensaje + 1) % mensajesRomanticos.length;
+    }, 4000);
+}
+</script>
+</body>
+</html>
